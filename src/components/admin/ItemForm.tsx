@@ -179,27 +179,74 @@ export function ItemForm({ tags, item, mode }: ItemFormProps) {
         </div>
 
         {images.length > 0 && (
-          <div className="mt-3 flex flex-wrap gap-2">
+          <>
+          <p className="mt-3 text-xs text-text-muted font-body">The first photo is the cover shown on the shop and gallery.</p>
+          {/* Touch screens: one row per photo with always-visible 44px controls.
+              Hover-capable devices keep the compact thumbnail grid with hover controls. */}
+          <div className="mt-2 flex flex-col gap-2 [@media(hover:hover)]:flex-row [@media(hover:hover)]:flex-wrap">
             {images.map((src, i) => (
-              <div key={src} className="relative group">
-                <Image src={src} alt={`Image ${i + 1}`} width={80} height={80} className="w-20 h-20 object-cover rounded-lg border border-border" />
-                <div className="absolute inset-0 bg-bg/60 opacity-0 group-hover:opacity-100 transition-opacity rounded-lg flex items-center justify-center gap-1">
-                  <button type="button" onClick={() => moveImage(i, -1)} disabled={i === 0} className="w-5 h-5 flex items-center justify-center text-text hover:text-leather disabled:opacity-30">
-                    <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M15 19l-7-7 7-7" /></svg>
-                  </button>
-                  <button type="button" onClick={() => removeImage(i)} className="w-5 h-5 flex items-center justify-center text-red-400 hover:text-red-300">
-                    <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M6 18L18 6M6 6l12 12" /></svg>
-                  </button>
-                  <button type="button" onClick={() => moveImage(i, 1)} disabled={i === images.length - 1} className="w-5 h-5 flex items-center justify-center text-text hover:text-leather disabled:opacity-30">
-                    <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7" /></svg>
-                  </button>
+              <div
+                key={src}
+                className="flex items-center gap-3 rounded-xl border border-border p-2 [@media(hover:hover)]:contents"
+              >
+                <div className="relative group shrink-0">
+                  <Image src={src} alt={`Image ${i + 1}`} width={80} height={80} className="w-20 h-20 object-cover rounded-lg border border-border" />
+                  <div className="absolute inset-0 bg-bg/60 opacity-0 group-hover:opacity-100 transition-opacity rounded-lg hidden [@media(hover:hover)]:flex items-center justify-center gap-1">
+                    <button type="button" onClick={() => moveImage(i, -1)} disabled={i === 0} aria-label={`Move photo ${i + 1} earlier`} className="w-5 h-5 flex items-center justify-center text-text hover:text-leather disabled:opacity-30">
+                      <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M15 19l-7-7 7-7" /></svg>
+                    </button>
+                    <button type="button" onClick={() => removeImage(i)} aria-label={`Remove photo ${i + 1}`} className="w-5 h-5 flex items-center justify-center text-red-400 hover:text-red-300">
+                      <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M6 18L18 6M6 6l12 12" /></svg>
+                    </button>
+                    <button type="button" onClick={() => moveImage(i, 1)} disabled={i === images.length - 1} aria-label={`Move photo ${i + 1} later`} className="w-5 h-5 flex items-center justify-center text-text hover:text-leather disabled:opacity-30">
+                      <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7" /></svg>
+                    </button>
+                  </div>
+                  {i === 0 && (
+                    <span className="absolute bottom-1 left-1 text-[10px] bg-leather text-bg px-1 rounded font-body font-semibold">Cover</span>
+                  )}
                 </div>
-                {i === 0 && (
-                  <span className="absolute bottom-1 left-1 text-[9px] bg-leather text-bg px-1 rounded font-body">Primary</span>
-                )}
+
+                <div className="flex-1 min-w-0 flex flex-col gap-1 [@media(hover:hover)]:hidden">
+                  <p className={`text-sm font-body ${i === 0 ? "text-leather-light font-semibold" : "text-text-muted"}`}>
+                    {i === 0 ? "Cover photo" : `Photo ${i + 1} of ${images.length}`}
+                  </p>
+                  <div className="flex items-center gap-1 -ml-1">
+                    <button
+                      type="button"
+                      onClick={() => moveImage(i, -1)}
+                      disabled={i === 0}
+                      aria-label={`Move photo ${i + 1} up`}
+                      title="Move up"
+                      className="w-11 h-11 flex items-center justify-center rounded-lg text-text hover:bg-surface-raised disabled:opacity-30"
+                    >
+                      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 15l7-7 7 7" /></svg>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => moveImage(i, 1)}
+                      disabled={i === images.length - 1}
+                      aria-label={`Move photo ${i + 1} down`}
+                      title="Move down"
+                      className="w-11 h-11 flex items-center justify-center rounded-lg text-text hover:bg-surface-raised disabled:opacity-30"
+                    >
+                      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" /></svg>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => removeImage(i)}
+                      aria-label={`Remove photo ${i + 1}`}
+                      title="Remove photo"
+                      className="w-11 h-11 flex items-center justify-center rounded-lg text-red-400 hover:bg-surface-raised"
+                    >
+                      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
+                    </button>
+                  </div>
+                </div>
               </div>
             ))}
           </div>
+          </>
         )}
       </div>
 

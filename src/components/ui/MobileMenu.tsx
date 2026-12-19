@@ -10,7 +10,12 @@ export interface MobileMenuLink {
   label: string;
 }
 
+// Full class names so Tailwind can see them
+const HIDE_FROM = { md: "md:hidden", lg: "lg:hidden" } as const;
+
 interface MobileMenuProps {
+  /** Viewport width at which the desktop nav takes over and this menu hides. */
+  breakpoint?: "md" | "lg";
   /** Same array the desktop nav renders, so both always match. */
   links: MobileMenuLink[];
   /** Accessible name for the menu button and dialog. */
@@ -25,7 +30,8 @@ interface MobileMenuProps {
 
 const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-export function MobileMenu({ links, label, title, matchPrefix = false, footer }: MobileMenuProps) {
+export function MobileMenu({ links, label, title, matchPrefix = false, footer, breakpoint = "md" }: MobileMenuProps) {
+  const hideFrom = HIDE_FROM[breakpoint];
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -81,7 +87,7 @@ export function MobileMenu({ links, label, title, matchPrefix = false, footer }:
       <button
         ref={buttonRef}
         type="button"
-        className="md:hidden inline-flex items-center justify-center w-11 h-11 -mr-2 rounded text-text hover:text-leather-light transition-colors"
+        className={`${hideFrom} inline-flex items-center justify-center w-11 h-11 -mr-2 rounded text-text hover:text-leather-light transition-colors`}
         aria-label={label}
         aria-expanded={open}
         aria-controls={panelId}
@@ -96,7 +102,7 @@ export function MobileMenu({ links, label, title, matchPrefix = false, footer }:
       {/* Portal: a sticky header with backdrop-blur would otherwise trap fixed children */}
       {open &&
         createPortal(
-          <div className="md:hidden fixed inset-0 z-[70]">
+          <div className={`${hideFrom} fixed inset-0 z-[70]`}>
             <div
               className="absolute inset-0 bg-bg/80 backdrop-blur-sm motion-safe:animate-[menu-fade_150ms_ease-out]"
               onClick={close}

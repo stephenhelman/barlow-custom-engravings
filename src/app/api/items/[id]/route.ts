@@ -60,7 +60,26 @@ export async function DELETE(
   if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const { id } = await params;
-  await prisma.item.delete({ where: { id } });
+  try {
+    await prisma.item.delete({ where: { id } });
+  } catch (err) {
+    const code = (err as { code?: string }).code;
+    if (code === "P2003") {
+      // Foreign key: an order still points at this item
+      return NextResponse.json(
+        {
+          error:
+            "This item can't be deleted because an order references it. Edit the item and mark it Sold instead.",
+        },
+        { status: 409 }
+      );
+    }
+    if (code === "P2025") {
+      return NextResponse.json({ error: "Item not found" }, { status: 404 });
+    }
+    console.error("Item delete failed:", err);
+    return NextResponse.json({ error: "Could not delete the item" }, { status: 500 });
+  }
   revalidatePublicPages();
   return NextResponse.json({ ok: true });
 }

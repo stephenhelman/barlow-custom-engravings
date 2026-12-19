@@ -27,31 +27,44 @@ export function OrderDetailClient({ order }: { order: OrderWithItem }) {
   const [savingNotes, setSavingNotes] = useState(false);
 
   async function updateStatus(newStatus: OrderStatus) {
+    const previous = status;
+    if (newStatus === previous) return;
     setStatus(newStatus);
     try {
-      await fetch(`/api/orders/${order.id}`, {
+      const res = await fetch(`/api/orders/${order.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ status: newStatus }),
       });
+      if (!res.ok) {
+        setStatus(previous);
+        toast.error(`Status not changed (HTTP ${res.status})`);
+        return;
+      }
       toast.success("Status updated");
       router.refresh();
     } catch {
-      toast.error("Failed to update status");
+      setStatus(previous);
+      toast.error("Could not reach the server. Status not changed.");
     }
   }
 
   async function saveNotes() {
     setSavingNotes(true);
     try {
-      await fetch(`/api/orders/${order.id}`, {
+      const res = await fetch(`/api/orders/${order.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ adminNotes: notes }),
       });
+      if (!res.ok) {
+        // Keep what was typed so it isn't lost; just tell the user it did not save
+        toast.error(`Notes not saved (HTTP ${res.status}). Your text is still here.`);
+        return;
+      }
       toast.success("Notes saved");
     } catch {
-      toast.error("Failed to save notes");
+      toast.error("Could not reach the server. Notes not saved. Your text is still here.");
     } finally {
       setSavingNotes(false);
     }

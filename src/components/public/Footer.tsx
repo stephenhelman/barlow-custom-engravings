@@ -60,7 +60,7 @@ export function Footer() {
             {email && (
               <a
                 href={`mailto:${email}`}
-                className="text-sm text-text-muted hover:text-text font-body transition-colors"
+                className="text-sm text-text-muted hover:text-text font-body transition-colors wrap-anywhere"
               >
                 {email}
               </a>

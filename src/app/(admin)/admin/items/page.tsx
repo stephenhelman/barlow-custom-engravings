@@ -35,7 +35,61 @@ export default async function ItemsPage() {
           </Link>
         </div>
       ) : (
-        <div className="rounded-xl border border-border overflow-hidden">
+        <>
+        {/* Phones: stacked cards */}
+        <ul className="md:hidden flex flex-col gap-3">
+          {items.map((item) => (
+            <li key={item.id} className="bg-surface border border-border rounded-xl p-3 flex flex-col gap-3">
+              <div className="flex gap-3">
+                {item.images[0] ? (
+                  <Image
+                    src={item.images[0]}
+                    alt={item.title}
+                    width={64}
+                    height={64}
+                    className="w-16 h-16 object-cover rounded border border-border shrink-0"
+                  />
+                ) : (
+                  <div className="w-16 h-16 rounded border border-border bg-surface-raised shrink-0" />
+                )}
+                <div className="min-w-0 flex-1 flex flex-col gap-1">
+                  <p className="text-text font-medium font-body line-clamp-2">{item.title}</p>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Badge
+                      variant={item.status === "FOR_SALE" ? "for-sale" : "sold"}
+                      label={item.status === "FOR_SALE" ? "For Sale" : "Sold"}
+                    />
+                    <span className="text-xs text-text-muted font-body">{item.contentType.replace("_", " ")}</span>
+                    <span className="text-sm text-leather-light font-body font-semibold">
+                      {item.price ? `$${Number(item.price).toFixed(2)}` : "No price"}
+                    </span>
+                  </div>
+                </div>
+              </div>
+              {item.tags.length > 0 && (
+                <div className="flex flex-wrap gap-1">
+                  {item.tags.map(({ tag }) => (
+                    <span key={tag.id} className="text-xs px-1.5 py-0.5 rounded bg-surface-raised text-text-muted">
+                      {tag.name}
+                    </span>
+                  ))}
+                </div>
+              )}
+              <div className="flex items-center gap-2">
+                <Link
+                  href={`/admin/items/${item.id}/edit`}
+                  className="inline-flex items-center justify-center min-h-11 px-4 rounded-lg border border-leather/40 text-leather-light text-sm font-body font-medium hover:bg-leather/10 transition-colors"
+                >
+                  Edit
+                </Link>
+                <DeleteItemButton id={item.id} title={item.title} variant="touch" />
+              </div>
+            </li>
+          ))}
+        </ul>
+
+        {/* Tablet and desktop: table */}
+        <div className="hidden md:block rounded-xl border border-border overflow-hidden">
           <table className="w-full text-sm font-body">
             <thead>
               <tr className="bg-surface-raised text-text-muted text-xs uppercase tracking-wider">
@@ -103,6 +157,7 @@ export default async function ItemsPage() {
             </tbody>
           </table>
         </div>
+        </>
       )}
     </div>
   );

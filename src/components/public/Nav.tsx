@@ -43,7 +43,7 @@ export function Nav() {
         </Link>
 
         {/* Desktop nav */}
-        <nav className="hidden md:flex items-center gap-6">
+        <nav className="hidden lg:flex items-center gap-6">
           {navLinks.map((link) => (
             <Link
               key={link.href}
@@ -60,7 +60,7 @@ export function Nav() {
         </nav>
 
         {/* Desktop right */}
-        <div className="hidden md:flex items-center gap-4">
+        <div className="hidden lg:flex items-center gap-4">
           <a
             href={`tel:${process.env.NEXT_PUBLIC_PHONE}`}
             className="text-sm font-body text-text-muted hover:text-text transition-colors"
@@ -78,6 +78,7 @@ export function Nav() {
 
         {/* Mobile menu */}
         <MobileMenu
+          breakpoint="lg"
           links={navLinks}
           label="Site menu"
           title="Barlow Custom Engravings"

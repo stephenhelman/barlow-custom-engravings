@@ -59,7 +59,7 @@ export default function ContactPage() {
                 <span className="text-xs text-text-faint font-body uppercase tracking-wider">Email</span>
                 <a
                   href={`mailto:${email}`}
-                  className="text-sm text-text font-body hover:text-leather-light transition-colors"
+                  className="text-sm text-text font-body hover:text-leather-light transition-colors wrap-anywhere"
                 >
                   {email}
                 </a>

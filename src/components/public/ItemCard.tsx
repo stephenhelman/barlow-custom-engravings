@@ -77,19 +77,21 @@ export function ItemCard({ item, variant = "gallery" }: ItemCardProps) {
         )}
       </div>
 
-      {/* Action bar — always visible on mobile, expands on hover for desktop */}
+      {/* Action bar: in normal flow below the content on touch screens (never covers
+          title, price or Sold badge); slides over the card on hover-capable devices. */}
       {isOrderable && (
         <div className="
-          absolute bottom-0 inset-x-0
-          bg-surface/95 backdrop-blur-sm border-t border-border
-          translate-y-0
-          sm:translate-y-full sm:group-hover:translate-y-0 sm:transition-transform sm:duration-200
-          px-3 py-2
+          px-3 pb-3
+          [@media(hover:hover)]:absolute [@media(hover:hover)]:bottom-0 [@media(hover:hover)]:inset-x-0
+          [@media(hover:hover)]:pb-2 [@media(hover:hover)]:pt-2
+          [@media(hover:hover)]:bg-surface/95 [@media(hover:hover)]:backdrop-blur-sm [@media(hover:hover)]:border-t [@media(hover:hover)]:border-border
+          [@media(hover:hover)]:translate-y-full [@media(hover:hover)]:group-hover:translate-y-0 [@media(hover:hover)]:group-focus-within:translate-y-0
+          [@media(hover:hover)]:transition-transform [@media(hover:hover)]:duration-200
         ">
           <Button
             size="sm"
             variant={isSold ? "secondary" : "primary"}
-            className="w-full text-xs"
+            className="w-full text-xs min-h-11 [@media(hover:hover)]:min-h-0"
             onClick={() => open(item)}
           >
             {isSold ? "Request Similar" : "Order This"}
