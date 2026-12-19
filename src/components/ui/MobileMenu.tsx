@@ -8,6 +8,8 @@ import { createPortal } from "react-dom";
 export interface MobileMenuLink {
   href: string;
   label: string;
+  /** Small count shown beside the label (e.g. unread messages). Hidden when 0 or missing. */
+  badge?: number;
 }
 
 // Full class names so Tailwind can see them
@@ -147,6 +149,14 @@ export function MobileMenu({ links, label, title, matchPrefix = false, footer, b
                       }`}
                     >
                       {link.label}
+                      {link.badge ? (
+                        <span
+                          className="ml-2 inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full bg-leather text-bg text-xs font-semibold"
+                          aria-label={`${link.badge} unread`}
+                        >
+                          {link.badge}
+                        </span>
+                      ) : null}
                     </Link>
                   );
                 })}

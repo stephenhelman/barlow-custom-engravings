@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
+import { EmailAlertBadge } from "@/components/admin/EmailAlertBadge";
 import type { OrderWithItem, OrderStatus } from "@/types";
 
 const STATUS_COLORS: Record<OrderStatus, string> = {
@@ -114,6 +115,9 @@ export function OrdersTable({
                   <div className="min-w-0 flex-1">
                     <p className="text-text font-medium font-body truncate">{order.customerName}</p>
                     <p className="text-text-muted text-sm font-body truncate">{order.productType}</p>
+                    {order.adminEmailError && (
+                      <p className="mt-1"><EmailAlertBadge /></p>
+                    )}
                     <p className="text-text-faint text-xs font-body mt-0.5">
                       {new Date(order.createdAt).toLocaleDateString()}
                       {order.referenceItem ? ` · Ref: ${order.referenceItem.title}` : ""}
@@ -167,6 +171,9 @@ export function OrdersTable({
                   <td className="px-4 py-3">
                     <p className="text-text font-medium">{order.customerName}</p>
                     <p className="text-text-faint text-xs">{order.customerEmail}</p>
+                    {order.adminEmailError && (
+                      <p className="mt-1"><EmailAlertBadge /></p>
+                    )}
                   </td>
                   <td className="px-4 py-3 text-text-muted hidden sm:table-cell">
                     {order.productType}

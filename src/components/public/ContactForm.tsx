@@ -12,10 +12,12 @@ interface FormState {
   phone: string;
   subject: string;
   message: string;
+  // Honeypot: hidden from people, tempting to bots. Always empty for real visitors.
+  hp_x7q2: string;
 }
 
 const INITIAL: FormState = {
-  name: "", email: "", phone: "", subject: "", message: "",
+  name: "", email: "", phone: "", subject: "", message: "", hp_x7q2: "",
 };
 
 export function ContactForm() {
@@ -40,10 +42,15 @@ export function ContactForm() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(form),
       });
-      if (!res.ok) throw new Error();
+      if (!res.ok) {
+        // Show the server's reason (e.g. an invalid email); the form keeps everything typed
+        const data = await res.json().catch(() => ({}));
+        toast.error(data.error ?? "Something went wrong. Please try again or call us directly.");
+        return;
+      }
       setSuccess(true);
     } catch {
-      toast.error("Something went wrong. Please try again or call us directly.");
+      toast.error("Could not reach the server. Your message is still here. Please try again or call us directly.");
     } finally {
       setSubmitting(false);
     }
@@ -72,6 +79,23 @@ export function ContactForm() {
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+      {/* Honeypot: off-screen (not display:none, which bots detect), inert, and hidden from
+          screen readers and keyboard. The name is meaningless on purpose so browsers and password
+          managers have nothing to autofill. Only a bot fills it in. */}
+      <div aria-hidden="true" inert className="absolute -left-[9999px] top-auto w-px h-px overflow-hidden">
+        <input
+          type="text"
+          name="hp_x7q2"
+          tabIndex={-1}
+          autoComplete="off"
+          data-lpignore="true"
+          data-1p-ignore="true"
+          data-bwignore="true"
+          data-form-type="other"
+          value={form.hp_x7q2}
+          onChange={(e) => set("hp_x7q2", e.target.value)}
+        />
+      </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <Input
           label="Name *"

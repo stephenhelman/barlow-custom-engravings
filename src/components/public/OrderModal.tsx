@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/Textarea";
 import { Select } from "@/components/ui/Select";
 import { toast } from "sonner";
+import { uploadReferenceImages } from "@/lib/uploadImages";
 import type { Offering } from "@/types";
 import type { ItemWithTags } from "@/types";
 
@@ -142,18 +143,14 @@ export function OrderModal() {
 
     setSubmitting(true);
     try {
-      // Upload reference images first
-      const uploadedUrls: string[] = [];
-      for (const file of form.referenceImages) {
-        const presign = await fetch("/api/upload", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ filename: file.name, contentType: file.type, folder: "orders" }),
-        }).then((r) => r.json());
-
-        await fetch(presign.url, { method: "PUT", body: file, headers: { "Content-Type": file.type } });
-        uploadedUrls.push(presign.publicUrl);
+      // Upload reference images first. If a photo fails we stop and keep everything the
+      // customer typed, so they can remove that photo or try again.
+      const uploaded = await uploadReferenceImages(form.referenceImages);
+      if (!uploaded.ok) {
+        toast.error(`${uploaded.message} Your order has not been sent. You can remove the photo or try again.`, { duration: 9000 });
+        return;
       }
+      const uploadedUrls = uploaded.urls;
 
       const res = await fetch("/api/orders", {
         method: "POST",

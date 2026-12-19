@@ -58,20 +58,37 @@ model Offering {
 }
 
 model Order {
-  id              String      @id @default(cuid())
-  customerName    String
-  customerEmail   String
-  customerPhone   String?
-  productType     String
-  engravingText   String?
-  description     String
-  referenceItemId String?
-  referenceItem   Item?       @relation(fields: [referenceItemId], references: [id])
-  referenceImages String[]
-  status          OrderStatus @default(NEW)
-  adminNotes      String?
-  createdAt       DateTime    @default(now())
-  updatedAt       DateTime    @updatedAt
+  id                 String      @id @default(cuid())
+  customerName       String
+  customerEmail      String
+  customerPhone      String?
+  productType        String
+  engravingText      String?
+  description        String
+  referenceItemId    String?
+  referenceItem      Item?       @relation(fields: [referenceItemId], references: [id])
+  referenceImages    String[]
+  status             OrderStatus @default(NEW)
+  adminNotes         String?
+  // Set when the alert email to the admin, or the confirmation to the customer, could not be sent
+  adminEmailError    String?
+  customerEmailError String?
+  createdAt          DateTime    @default(now())
+  updatedAt          DateTime    @updatedAt
+}
+
+model ContactMessage {
+  id                 String    @id @default(cuid())
+  name               String
+  email              String
+  phone              String?
+  subject            String
+  message            String
+  readAt             DateTime?
+  // Set when the alert email to the admin, or the confirmation to the customer, could not be sent
+  adminEmailError    String?
+  customerEmailError String?
+  createdAt          DateTime  @default(now())
 }
 
 enum ItemStatus {

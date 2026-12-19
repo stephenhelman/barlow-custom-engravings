@@ -61,16 +61,67 @@ export async function DELETE(
 
   const { id } = await params;
   try {
-    await prisma.item.delete({ where: { id } });
+    // Check and delete in ONE serializable transaction, so an order created (or the status
+    // changed) between the check and the delete can't slip through. Orders keep a SET NULL
+    // link to items, so without this guard a delete would silently orphan them.
+    const outcome = await prisma.$transaction(
+      async (tx) => {
+        const item = await tx.item.findUnique({
+          where: { id },
+          select: { status: true, _count: { select: { orders: true } } },
+        });
+        if (!item) return { kind: "not_found" } as const;
+
+        const orderCount = item._count.orders;
+        const isSold = item.status === "SOLD";
+        if (isSold || orderCount > 0) return { kind: "blocked", isSold, orderCount } as const;
+
+        // Conditional delete: only removes the row if it is still unsold and unreferenced
+        const { count } = await tx.item.deleteMany({
+          where: { id, status: { not: "SOLD" }, orders: { none: {} } },
+        });
+        return count === 1 ? ({ kind: "deleted" } as const) : ({ kind: "changed" } as const);
+      },
+      { isolationLevel: "Serializable" }
+    );
+
+    if (outcome.kind === "not_found") {
+      return NextResponse.json({ error: "Item not found" }, { status: 404 });
+    }
+    if (outcome.kind === "changed") {
+      return NextResponse.json(
+        { error: "This item changed while it was being deleted. Reload the page and try again." },
+        { status: 409 }
+      );
+    }
+    if (outcome.kind === "blocked") {
+      const { isSold, orderCount } = outcome;
+      const orders = `${orderCount} order${orderCount === 1 ? "" : "s"}`;
+      const refs = orderCount === 1 ? "references" : "reference";
+      const error =
+        isSold && orderCount > 0
+          ? `This item is marked Sold and ${orders} ${refs} it, so it can't be deleted. Sold items are kept as a record.`
+          : isSold
+            ? "This item is marked Sold, and sold items are kept as a record. Change its status back to For Sale first if you really want to delete it."
+            : `This item can't be deleted because ${orders} ${refs} it. Mark it Sold instead: edit the item and set its status to Sold.`;
+      return NextResponse.json({ error }, { status: 409 });
+    }
   } catch (err) {
     const code = (err as { code?: string }).code;
     if (code === "P2003") {
-      // Foreign key: an order still points at this item
+      // Foreign key: something still points at this item
       return NextResponse.json(
         {
           error:
             "This item can't be deleted because an order references it. Edit the item and mark it Sold instead.",
         },
+        { status: 409 }
+      );
+    }
+    if (code === "P2034") {
+      // Serialization conflict with a concurrent change
+      return NextResponse.json(
+        { error: "This item changed while it was being deleted. Reload the page and try again." },
         { status: 409 }
       );
     }

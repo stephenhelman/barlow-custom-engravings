@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/Button";
 import { Textarea } from "@/components/ui/Textarea";
+import { EmailAlertBadge } from "@/components/admin/EmailAlertBadge";
 import type { OrderWithItem, OrderStatus } from "@/types";
 
 const STATUS_COLORS: Record<OrderStatus, string> = {
@@ -24,6 +25,9 @@ export function OrderDetailClient({ order }: { order: OrderWithItem }) {
   const router = useRouter();
   const [status, setStatus] = useState<OrderStatus>(order.status as OrderStatus);
   const [notes, setNotes] = useState(order.adminNotes ?? "");
+  // Last value the server confirmed, so we can tell when there are unsaved changes
+  const [savedNotes, setSavedNotes] = useState(order.adminNotes ?? "");
+  const notesChanged = notes !== savedNotes;
   const [savingNotes, setSavingNotes] = useState(false);
 
   async function updateStatus(newStatus: OrderStatus) {
@@ -62,6 +66,7 @@ export function OrderDetailClient({ order }: { order: OrderWithItem }) {
         toast.error(`Notes not saved (HTTP ${res.status}). Your text is still here.`);
         return;
       }
+      setSavedNotes(notes);
       toast.success("Notes saved");
     } catch {
       toast.error("Could not reach the server. Notes not saved. Your text is still here.");
@@ -98,6 +103,26 @@ export function OrderDetailClient({ order }: { order: OrderWithItem }) {
           <p className="text-text-faint text-xs font-body">{new Date(order.createdAt).toLocaleString()}</p>
         </div>
       </div>
+
+      {/* Email problems: two separate notices */}
+      {order.adminEmailError && (
+        <div className="bg-red-900/20 border border-red-800/50 rounded-xl p-4 flex flex-col gap-2" role="alert">
+          <div><EmailAlertBadge /></div>
+          <p className="text-sm text-text font-body">
+            The alert email telling you about this order did not send, so you may not have been notified.
+          </p>
+          <p className="text-xs text-text-muted font-body [overflow-wrap:anywhere]">{order.adminEmailError}</p>
+        </div>
+      )}
+      {order.customerEmailError && (
+        <div className="bg-yellow-900/20 border border-yellow-800/50 rounded-xl p-4 flex flex-col gap-1">
+          <p className="text-sm text-yellow-300 font-body font-medium">Confirmation email to the customer failed</p>
+          <p className="text-sm text-text font-body">
+            They may not know the request went through. Consider emailing {order.customerEmail} yourself.
+          </p>
+          <p className="text-xs text-text-muted font-body [overflow-wrap:anywhere]">{order.customerEmailError}</p>
+        </div>
+      )}
 
       {/* Order details */}
       <div className="bg-surface border border-border rounded-xl p-5">
@@ -170,10 +195,14 @@ export function OrderDetailClient({ order }: { order: OrderWithItem }) {
           onChange={(e) => setNotes(e.target.value)}
           placeholder="Private notes visible only to admin..."
           rows={4}
-          onBlur={saveNotes}
         />
-        <div className="mt-3 flex justify-end">
-          <Button size="sm" variant="secondary" onClick={saveNotes} disabled={savingNotes}>
+        <div className="mt-3 flex items-center justify-end gap-3">
+          {notesChanged && (
+            <span role="status" className="text-xs text-yellow-400 font-body">
+              Unsaved changes
+            </span>
+          )}
+          <Button size="sm" variant="secondary" onClick={saveNotes} disabled={savingNotes || !notesChanged}>
             {savingNotes ? "Saving..." : "Save Notes"}
           </Button>
         </div>

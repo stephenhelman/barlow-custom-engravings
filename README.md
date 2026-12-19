@@ -63,17 +63,22 @@ Copy the output into `ADMIN_PASSWORD_HASH` in `.env.local`.
 
 ### 4. Set up the database
 
-Push the schema to your Neon database:
+The schema is managed with committed migrations in `prisma/migrations`. Apply them with:
 
 ```bash
-npm run db:push
+npm run db:deploy
 ```
 
-Or use migrations:
+`db:deploy` only applies migrations that already exist; it never resets or invents changes.
 
-```bash
-npm run db:migrate
-```
+> **Warning:** `.env` normally points at the **production** database. Do not run
+> `prisma migrate dev`, `prisma migrate reset` or `prisma db push` against it. To develop
+> schema changes, create a separate Neon dev branch, point `DATABASE_URL` at it for that
+> command only, create the migration there, commit the new folder in `prisma/migrations`,
+> and apply it to production with `npm run db:deploy`.
+>
+> Neon's **pooled** connection (host contains `-pooler`) can fail for migrations. Run
+> `db:deploy` with the **direct** connection string (the same host without `-pooler`).
 
 ### 5. Seed the database
 
@@ -141,8 +146,7 @@ Item images are stored under `items/` and order reference images under `orders/`
 ```bash
 npm run dev          # Start dev server
 npm run build        # Production build
-npm run db:push      # Push Prisma schema to DB (no migration)
-npm run db:migrate   # Create and apply a migration
+npm run db:deploy    # Apply existing migrations (use the direct, non-pooled Neon URL)
 npm run db:seed      # Seed tags and offerings
 npm run db:studio    # Open Prisma Studio
 ```
