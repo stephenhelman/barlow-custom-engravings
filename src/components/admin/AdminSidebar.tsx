@@ -3,8 +3,10 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut } from "next-auth/react";
+import { MobileMenu } from "@/components/ui/MobileMenu";
 
-const navItems = [
+// One list drives both the desktop sidebar and the mobile menu. Add new admin pages here.
+export const adminNavItems = [
   { href: "/admin/dashboard", label: "Orders", icon: "inbox" },
   { href: "/admin/items", label: "Items", icon: "grid" },
   { href: "/admin/offerings", label: "Offerings", icon: "tag" },
@@ -29,6 +31,32 @@ export function AdminSidebar() {
   const pathname = usePathname();
 
   return (
+    <>
+    {/* Mobile top bar (below md) */}
+    <header className="md:hidden sticky top-0 z-40 flex items-center justify-between h-14 px-4 border-b border-border bg-surface">
+      <Link href="/" className="font-display text-sm font-semibold text-text leading-tight">
+        Barlow Custom <span className="text-text-faint font-body font-normal text-xs ml-1">Admin</span>
+      </Link>
+      <MobileMenu
+        links={adminNavItems}
+        label="Admin menu"
+        title="Admin"
+        matchPrefix
+        footer={(close) => (
+          <button
+            type="button"
+            onClick={() => {
+              close();
+              signOut({ callbackUrl: "/admin/login" });
+            }}
+            className="flex items-center min-h-11 px-3 rounded-lg text-base font-body text-text-muted hover:text-text hover:bg-surface-raised transition-colors w-full text-left"
+          >
+            Sign out
+          </button>
+        )}
+      />
+    </header>
+
     <aside className="hidden md:flex flex-col w-52 shrink-0 border-r border-border bg-surface min-h-screen sticky top-0">
       {/* Logo */}
       <div className="px-4 py-5 border-b border-border">
@@ -40,7 +68,7 @@ export function AdminSidebar() {
 
       {/* Nav */}
       <nav className="flex-1 py-4 flex flex-col gap-0.5 px-2">
-        {navItems.map((item) => {
+        {adminNavItems.map((item) => {
           const active = pathname.startsWith(item.href);
           return (
             <Link
@@ -72,5 +100,6 @@ export function AdminSidebar() {
         </button>
       </div>
     </aside>
+    </>
   );
 }
