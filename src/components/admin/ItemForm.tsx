@@ -52,17 +52,44 @@ export function ItemForm({ tags, item, mode }: ItemFormProps) {
         if (!allowed.includes(file.type)) { toast.error(`${file.name}: only JPG, PNG, WebP`); continue; }
         if (file.size > 10 * 1024 * 1024) { toast.error(`${file.name}: max 10MB`); continue; }
 
-        const { url, publicUrl } = await fetch("/api/upload", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ filename: file.name, contentType: file.type, folder: "items" }),
-        }).then((r) => r.json());
+        // Step 1: ask our API for a presigned upload URL
+        let presign: { url?: string; publicUrl?: string; error?: string };
+        try {
+          const res = await fetch("/api/upload", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ filename: file.name, contentType: file.type, folder: "items" }),
+          });
+          presign = await res.json().catch(() => ({}));
+          if (!res.ok || !presign.url || !presign.publicUrl) {
+            toast.error(`${file.name}: could not get upload URL (HTTP ${res.status}${presign.error ? `: ${presign.error}` : ""})`);
+            continue;
+          }
+        } catch {
+          toast.error(`${file.name}: could not reach the server for an upload URL`);
+          continue;
+        }
 
-        await fetch(url, { method: "PUT", body: file, headers: { "Content-Type": file.type } });
-        setImages((prev) => [...prev, publicUrl]);
+        // Step 2: send the file straight to R2
+        try {
+          const put = await fetch(presign.url, {
+            method: "PUT",
+            body: file,
+            headers: { "Content-Type": file.type },
+          });
+          if (!put.ok) {
+            toast.error(`${file.name}: storage rejected the upload (HTTP ${put.status})`);
+            continue;
+          }
+        } catch {
+          // A network-level failure on a cross-origin PUT is what a missing CORS policy looks like
+          toast.error(`${file.name}: upload to storage was blocked (check bucket CORS settings)`);
+          continue;
+        }
+
+        // Only save the URL once the file is really in storage
+        setImages((prev) => [...prev, presign.publicUrl as string]);
       }
-    } catch {
-      toast.error("Upload failed");
     } finally {
       setUploading(false);
     }

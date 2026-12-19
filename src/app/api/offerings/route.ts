@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
+import { revalidatePublicPages } from "@/lib/revalidate";
 
 export async function GET() {
   const offerings = await prisma.offering.findMany({
@@ -25,5 +26,6 @@ export async function POST(req: Request) {
       sortOrder: body.sortOrder ?? 0,
     },
   });
+  revalidatePublicPages();
   return NextResponse.json(offering, { status: 201 });
 }

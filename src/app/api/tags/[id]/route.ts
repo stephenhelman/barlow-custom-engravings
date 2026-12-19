@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
+import { revalidatePublicPages } from "@/lib/revalidate";
 
 export async function DELETE(
   _req: Request,
@@ -11,5 +12,6 @@ export async function DELETE(
 
   const { id } = await params;
   await prisma.tag.delete({ where: { id } });
+  revalidatePublicPages();
   return NextResponse.json({ ok: true });
 }

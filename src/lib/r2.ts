@@ -7,6 +7,8 @@ import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 
 export const r2 = new S3Client({
   region: "auto",
+  // R2 does not accept the default CRC32 checksum the SDK adds to presigned URLs
+  requestChecksumCalculation: "WHEN_REQUIRED",
   endpoint: `https://${process.env.R2_ACCOUNT_ID}.r2.cloudflarestorage.com`,
   credentials: {
     accessKeyId: process.env.R2_ACCESS_KEY_ID!,

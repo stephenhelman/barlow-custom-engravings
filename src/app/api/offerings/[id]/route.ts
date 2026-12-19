@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
+import { revalidatePublicPages } from "@/lib/revalidate";
 
 export async function PATCH(
   req: Request,
@@ -23,6 +24,7 @@ export async function PATCH(
       ...(body.sortOrder !== undefined && { sortOrder: body.sortOrder }),
     },
   });
+  revalidatePublicPages();
   return NextResponse.json(offering);
 }
 
@@ -35,5 +37,6 @@ export async function DELETE(
 
   const { id } = await params;
   await prisma.offering.delete({ where: { id } });
+  revalidatePublicPages();
   return NextResponse.json({ ok: true });
 }

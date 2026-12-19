@@ -1,5 +1,8 @@
 import { AdminSidebar } from "@/components/admin/AdminSidebar";
 
+// Admin pages must always read fresh data; never prerender them at build time.
+export const dynamic = "force-dynamic";
+
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-screen bg-bg">

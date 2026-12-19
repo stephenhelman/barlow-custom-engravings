@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
+import { revalidatePublicPages } from "@/lib/revalidate";
 
 export async function GET(req: NextRequest) {
   const { searchParams } = req.nextUrl;
@@ -52,5 +53,6 @@ export async function POST(req: Request) {
     },
     include: { tags: { include: { tag: true } } },
   });
+  revalidatePublicPages();
   return NextResponse.json(item, { status: 201 });
 }

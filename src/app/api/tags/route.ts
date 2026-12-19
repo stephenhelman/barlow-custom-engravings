@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
+import { revalidatePublicPages } from "@/lib/revalidate";
 
 export async function GET() {
   const tags = await prisma.tag.findMany({
@@ -20,5 +21,6 @@ export async function POST(req: Request) {
   }
 
   const tag = await prisma.tag.create({ data: { name, category } });
+  revalidatePublicPages();
   return NextResponse.json(tag, { status: 201 });
 }
